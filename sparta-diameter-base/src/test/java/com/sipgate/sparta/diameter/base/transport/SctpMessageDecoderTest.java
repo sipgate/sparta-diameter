@@ -20,8 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Unit test for {@link SctpMessageDecoder}: unwraps {@link SctpMessage}s into
- * {@code ByteBuf}s, dropping everything that is not clear-text Diameter (PPID 46).
- * Runs entirely on an {@link EmbeddedChannel} — no real sockets involved.
+ * {@code ByteBuf}s and drops only DTLS/SCTP (PPID 47), which cannot be parsed as
+ * cleartext Diameter. Runs entirely on an {@link EmbeddedChannel} — no real sockets
+ * involved.
  */
 class SctpMessageDecoderTest {
 
@@ -82,8 +83,25 @@ class SctpMessageDecoderTest {
     }
 
     @Test
-    void it_drops_a_sctp_message_with_foreign_ppid() throws Exception {
-        // GIVEN
+    void it_decodes_a_sctp_message_with_a_nonstandard_ppid() throws Exception {
+        // GIVEN: some peers send a PPID other than 46 or 0 with a valid Diameter payload
+        final EmbeddedChannel channel = newDecoder();
+        final DeviceWatchdogRequest.Out dwr = new DeviceWatchdogRequest.Out();
+
+        // WHEN
+        channel.writeInbound(diameterMessage(9, 0, false, dwr, new HopByHopId(0x33), new EndToEndId(0x44)));
+        final IncomingCommand decoded = channel.readInbound();
+
+        // THEN
+        assertThat(decoded).isInstanceOf(DeviceWatchdogRequest.In.class);
+        assertThat(decoded.hopByHopId()).isEqualTo(new HopByHopId(0x33));
+
+        channel.finish();
+    }
+
+    @Test
+    void it_drops_a_dtls_sctp_message() throws Exception {
+        // GIVEN: DTLS ciphertext cannot be parsed as cleartext Diameter
         final EmbeddedChannel channel = newDecoder();
         final DeviceWatchdogRequest.Out dwr = new DeviceWatchdogRequest.Out();
 

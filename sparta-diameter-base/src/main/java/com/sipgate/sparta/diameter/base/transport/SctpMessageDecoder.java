@@ -18,11 +18,13 @@ import java.util.List;
  * fragmented SCTP messages. SCTP preserves message boundaries, so — unlike TCP — no
  * {@code LengthFieldBasedFrameDecoder} is used.</p>
  *
- * <p>Only messages with payload protocol identifier
- * {@link SctpPayloadProtocolId#DIAMETER} or {@link SctpPayloadProtocolId#UNSPECIFIED}
- * (0 — sent by many peers instead of 46) are processed; anything else (e.g.
- * {@link SctpPayloadProtocolId#DTLS}) is dropped with a warning. The stream identifier
- * and the unordered-delivery flag are logged at debug level.</p>
+ * <p>Every payload protocol identifier except {@link SctpPayloadProtocolId#DTLS} is
+ * treated as cleartext Diameter. RFC 6733 only makes PPID 46 a SHOULD for senders, and
+ * some peers send a different value; rejecting those messages makes a working
+ * association look dead. The shared {@link DiameterMessageDecoder} still parses the
+ * payload and fails the connection on malformed input. PPID 47 (DTLS) is dropped with
+ * a warning because DTLS/SCTP is not supported. The stream identifier and the unordered-delivery flag are logged at
+ * debug level.</p>
  */
 public final class SctpMessageDecoder extends MessageToMessageDecoder<SctpMessage> {
 
@@ -31,10 +33,9 @@ public final class SctpMessageDecoder extends MessageToMessageDecoder<SctpMessag
     @Override
     protected void decode(final ChannelHandlerContext ctx, final SctpMessage msg, final List<Object> out) {
         final int payloadProtocolId = msg.protocolIdentifier();
-        if (payloadProtocolId != SctpPayloadProtocolId.DIAMETER
-                && payloadProtocolId != SctpPayloadProtocolId.UNSPECIFIED) {
-            LOGGER.warn("dropping SCTP message with unsupported payload protocol id {} on stream {} (unordered: {})",
-                    payloadProtocolId, msg.streamIdentifier(), msg.isUnordered());
+        if (payloadProtocolId == SctpPayloadProtocolId.DTLS) {
+            LOGGER.warn("dropping DTLS/SCTP message on stream {} (unordered: {})",
+                    msg.streamIdentifier(), msg.isUnordered());
             return;
         }
         if (!msg.isComplete()) {
