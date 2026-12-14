@@ -452,7 +452,7 @@ public final class DiameterNode implements Closeable {
      *     <li>no {@code LengthFieldBasedFrameDecoder}: SCTP preserves message boundaries</li>
      *     <li>{@link SctpMessageCompletionHandler} reassembles fragmented SCTP messages, buffering
      *     at most {@code MAX_FRAME_LENGTH} bytes (the TCP frame limit) before closing the connection</li>
-     *     <li>{@link SctpMessageDecoder} unwraps {@code SctpMessage}s (PPID check) into
+     *     <li>{@link SctpMessageDecoder} unwraps {@code SctpMessage}s (dropping DTLS) into
      *     {@code ByteBuf}s for the shared {@link DiameterMessageDecoder}</li>
      *     <li>{@link SctpAnswerEncoder}/{@link SctpRequestEncoder} wrap outgoing messages
      *     in {@code SctpMessage}s (stream 0, ordered, PPID 46)</li>

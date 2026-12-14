@@ -47,10 +47,12 @@ pipeline is otherwise a mirror of the TCP one:
 
 - Inbound: `SctpMessageCompletionHandler` reassembles fragmented SCTP messages,
   then `SctpMessageDecoder` unwraps the payload into a `ByteBuf` for the shared
-  `DiameterMessageDecoder`. Only PPID 46 (DIAMETER, cleartext, per RFC 6733 §2.1.1) and PPID 0
-  (unspecified — sent by many peers instead of 46) are processed; PPID 47 (DTLS) and anything else
-  is dropped with a warning. The stream identifier and unordered flag are logged at
-  debug level.
+  `DiameterMessageDecoder`. Every PPID except 47 (DTLS) is treated as cleartext Diameter.
+  RFC 6733 §2.1.1 only makes 46 a SHOULD for senders, and productive peers exist that send a
+  non-standard value; SCTP does not verify PPIDs (RFC 9260 §15.5). Rejecting them makes a
+  working association look dead, so the payload decoder decides whether the content is a
+  Diameter message. PPID 47 (DTLS) is dropped with a warning because DTLS/SCTP is not
+  supported. The stream identifier and unordered flag are logged at debug level.
 - Outbound: `SctpRequestEncoder`/`SctpAnswerEncoder` wrap each message into a single `SctpMessage`
   on **stream 0 with ordered delivery** and PPID 46 (see *Ordered delivery on stream 0* below).
   Hop-by-hop/end-to-end identifiers are stamped at encode time exactly like
@@ -106,7 +108,7 @@ The default `listen`/`connect` overloads behave exactly as before; all existing 
 - macOS has no SCTP kernel support (and the development sandbox blocks JVM sockets entirely):
   encoder/decoder behavior is covered by offline unit tests (`SctpMessageDecoderTest`,
   `SctpAnswerEncoderTest` (both encoders), `DiameterNodeSctpValidationTest` — framing,
-  PPID filter, stream/order/PPID fields, address validation). Real SCTP wire behavior cannot be
+  PPID handling, stream/order/PPID fields, address validation). Real SCTP wire behavior cannot be
   exercised outside Linux.
 
 > **Guardrail:** Before any production activation of the SCTP path, a two-node Linux wire test is

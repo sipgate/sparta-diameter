@@ -14,7 +14,7 @@ public final class SctpPayloadProtocolId {
 
     /**
      * Unspecified payload protocol (RFC 4960 §3.3.1). Many Diameter peers send PPID 0
-     * instead of 46; the inbound decoder accepts it as cleartext Diameter. Never sent.
+     * instead of 46; the inbound decoder treats it as cleartext Diameter. Never sent.
      */
     public static final int UNSPECIFIED = 0;
 
