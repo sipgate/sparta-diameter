@@ -94,7 +94,7 @@
             <dependency>
                 <groupId>io.netty</groupId>
                 <artifactId>netty-all</artifactId>
-                <version>4.2.21.Final</version>
+                <version>4.2.22.Final</version>
             </dependency>
             <dependency>
                 <groupId>org.junit.jupiter</groupId>
@@ -117,7 +117,7 @@
             <dependency>
                 <groupId>org.awaitility</groupId>
                 <artifactId>awaitility</artifactId>
-                <version>4.4.0</version>
+                <version>4.4.1</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
@@ -210,7 +210,7 @@
             <dependency>
                 <groupId>io.micrometer</groupId>
                 <artifactId>micrometer-core</artifactId>
-                <version>1.18.0</version>
+                <version>1.18.1</version>
             </dependency>
             <dependency>
                 <groupId>org.slf4j</groupId>
@@ -226,12 +226,12 @@
             <dependency>
                 <groupId>org.apache.poi</groupId>
                 <artifactId>poi-ooxml</artifactId>
-                <version>6.0.0</version>
+                <version>6.0.1</version>
             </dependency>
             <dependency>
                 <groupId>tools.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
-                <version>3.3.0</version>
+                <version>3.3.1</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -244,7 +244,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
-                        <version>3.4.0</version>
+                        <version>3.5.0</version>
                         <executions>
                             <execution>
                                 <id>attach-sources</id>
@@ -361,7 +361,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
-                    <version>3.6.1</version>
+                    <version>3.7.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
